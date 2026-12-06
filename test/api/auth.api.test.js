@@ -60,6 +60,12 @@ describe('POST /api/auth/register', () => {
       .send({ ...newUser, username: 'qa_long', email: 'long@example.com', password: 'п'.repeat(40) }).expect(400);
     assert.ok(res.body.details.password);
   });
+
+  it('201: пароль рівно 72 байти (36 кириличних літер) приймається — межове значення', async () => {
+    await request(app).post('/api/auth/register')
+      .send({ ...newUser, username: 'qa_edge', email: 'edge@example.com', password: 'п'.repeat(36) }).expect(201);
+    await request(app).post('/api/auth/login').send({ login: 'qa_edge', password: 'п'.repeat(36) }).expect(200);
+  });
 });
 
 describe('POST /api/auth/login', () => {

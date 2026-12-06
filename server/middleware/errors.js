@@ -20,6 +20,14 @@ function errorHandler(err, req, res, next) {
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'Некоректний JSON у тілі запиту' });
   }
+  // Занадто велике тіло (BUG-001: раніше потрапляло в 500)
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'Запит занадто великий (максимум 100 КБ)' });
+  }
+  // Інші помилки розбору тіла запиту (непідтримуване кодування тощо) — це помилки клієнта (4xx)
+  if (err.expose && err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({ error: 'Некоректне тіло запиту' });
+  }
   if (err instanceof HttpError) {
     const body = { error: err.message };
     if (err.details) body.details = err.details;

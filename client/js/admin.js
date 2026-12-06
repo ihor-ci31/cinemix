@@ -26,6 +26,9 @@
   }
   layout.hidden = false;
 
+  // Та сама межа року, що й на сервері: поточний рік + 10 (BUG-003: у HTML було 2100)
+  form.elements.year.max = String(new Date().getFullYear() + 10);
+
   function renderTable() {
     if (!movies.length) return showEmpty(table, 'Фільмів немає. Додайте перший.');
     table.removeAttribute('aria-busy');

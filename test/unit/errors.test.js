@@ -39,6 +39,17 @@ describe('errorHandler()', () => {
     assert.match(res.body.error, /JSON/);
   });
 
+  it('занадто велике тіло запиту → 413 (регресія BUG-001)', () => {
+    const res = handle(Object.assign(new Error('request entity too large'), { type: 'entity.too.large', status: 413, expose: true }));
+    assert.equal(res.statusCode, 413);
+    assert.match(res.body.error, /занадто великий/);
+  });
+
+  it('інша помилка клієнта під час розбору тіла (415) → свій статус, а не 500', () => {
+    const res = handle(Object.assign(new Error('unsupported charset'), { type: 'charset.unsupported', status: 415, expose: true }));
+    assert.equal(res.statusCode, 415);
+  });
+
   it('порушення обмеження SQLite (UNIQUE) → 409', () => {
     const res = handle(Object.assign(new Error('UNIQUE constraint failed: genres.slug'), { code: 'ERR_SQLITE_ERROR' }));
     assert.equal(res.statusCode, 409);
