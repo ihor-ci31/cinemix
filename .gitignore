@@ -10,3 +10,4 @@ postman/
 .postman/
 # Звіти тестів
 coverage/
+.playwright-mcp/

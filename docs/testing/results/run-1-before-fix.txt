@@ -1,0 +1,194 @@
+
+> cinemix@3.0.0 test
+> node --test --test-reporter=spec "test/**/*.test.js"
+
+▶ POST /api/auth/register
+  ✔ 201: створює користувача, повертає токен і дані без пароля (137.7508ms)
+  ✔ 409: нікнейм уже зайнятий (без урахування регістру) (7.779ms)
+  ✔ 400: порожнє тіло — помилка для кожного обов'язкового поля (4.4764ms)
+  ✔ 400: некоректні значення (email, короткий пароль, кирилиця в нікнеймі, без згоди) (4.0597ms)
+  ✔ 400: невідомий жанр (4.2247ms)
+  ✖ 400: пароль довший за 72 байти (bcrypt обрізав би його) (84.0485ms)
+✖ POST /api/auth/register (245.0899ms)
+▶ POST /api/auth/login
+  ✔ 200: вхід за нікнеймом повертає токен (83.8414ms)
+  ✔ 200: вхід за email у будь-якому регістрі (81.3008ms)
+  ✔ 401: невірний пароль і неіснуючий користувач дають однакову відповідь (84.7228ms)
+  ✔ 400: без пароля (3.2405ms)
+✔ POST /api/auth/login (253.6533ms)
+▶ GET /api/auth/me
+  ✔ 200 з токеном, 401 без токена і з пошкодженим токеном (90.9809ms)
+✔ GET /api/auth/me (91.199ms)
+▶ GET /api/movies
+  ✔ 200: список із пагінацією та структурою кожного фільму (6.5898ms)
+  ✔ фільтр за жанром і пошук кирилицею без урахування регістру (12.9684ms)
+  ✔ сортування за рейтингом: від більшого до меншого, фільми без оцінок у кінці (4.2645ms)
+  ✔ 400: неприпустимі параметри sort і limit (10.6227ms)
+✔ GET /api/movies (245.4964ms)
+▶ GET /api/movies/:id
+  ✔ 200: фільм з акторським складом і рейтингом, обчисленим із відгуків (3.7273ms)
+  ✔ 404: фільму не існує; 400: id не є числом (5.6785ms)
+✔ GET /api/movies/:id (9.7376ms)
+▶ Зміна фільмів: права доступу
+  ✔ 401: створення без токена (3.9579ms)
+  ✔ 403: створення звичайним користувачем (4.1203ms)
+  ✔ 400: адміністратор надсилає некоректні дані — помилки по кожному полю, нічого не збережено (3.5908ms)
+  ✔ 400: неіснуючий жанр (3.5611ms)
+✔ Зміна фільмів: права доступу (15.7248ms)
+▶ Повний цикл CRUD фільму (admin)
+  ✔ POST → 201 і заголовок Location (5.0844ms)
+  ✔ PATCH → 200, змінює лише передане поле (5.1418ms)
+  ✔ PUT → 200, повна заміна очищує не передані необов'язкові поля (5.1504ms)
+  ✔ PUT без обов'язкових полів → 400 (4.5143ms)
+  ✔ DELETE → 204 разом із відгуками (каскад), повторне читання → 404 (17.9384ms)
+✔ Повний цикл CRUD фільму (admin) (38.3055ms)
+▶ Загальні помилки запиту
+  ✔ 400: синтаксично некоректний JSON (3.9235ms)
+  ✔ 404: невідомий маршрут API у форматі JSON (3.2145ms)
+PayloadTooLargeError: request entity too large
+    at readStream (C:\Users\igore\Desktop\лр1\cinemix\cinemix\node_modules\raw-body\index.js:163:17)
+    at getRawBody (C:\Users\igore\Desktop\лр1\cinemix\cinemix\node_modules\raw-body\index.js:116:12)
+    at read (C:\Users\igore\Desktop\лр1\cinemix\cinemix\node_modules\body-parser\lib\read.js:134:3)
+    at jsonParser (C:\Users\igore\Desktop\лр1\cinemix\cinemix\node_modules\body-parser\lib\types\json.js:60:5)
+    at Layer.handleRequest (C:\Users\igore\Desktop\лр1\cinemix\cinemix\node_modules\router\lib\layer.js:152:17)
+    at trimPrefix (C:\Users\igore\Desktop\лр1\cinemix\cinemix\node_modules\router\index.js:342:13)
+    at C:\Users\igore\Desktop\лр1\cinemix\cinemix\node_modules\router\index.js:297:9
+    at processParams (C:\Users\igore\Desktop\лр1\cinemix\cinemix\node_modules\router\index.js:582:12)
+    at next (C:\Users\igore\Desktop\лр1\cinemix\cinemix\node_modules\router\index.js:291:5)
+    at router.handle (C:\Users\igore\Desktop\лр1\cinemix\cinemix\node_modules\router\index.js:186:3) {
+  expected: 204991,
+  length: 204991,
+  limit: 102400,
+  type: 'entity.too.large'
+}
+  ✖ 413: занадто велике тіло запиту (понад 100 КБ), а не 500 (6.8102ms)
+✖ Загальні помилки запиту (15.0049ms)
+▶ Відгуки: повний цикл CRUD
+  ✔ GET /api/movies/:id/reviews → 200, масив з автором (6.0521ms)
+  ✔ POST без токена → 401 (5.5768ms)
+  ✔ POST → 201, рейтинг фільму перераховується (25.2321ms)
+  ✔ повторний відгук того ж користувача на той самий фільм → 409 (4.4039ms)
+  ✔ оцінка поза межами 1–10 і короткий текст → 400 (4.2243ms)
+  ✔ відгук до неіснуючого фільму → 404 (3.5588ms)
+  ✔ PATCH автором → 200, заповнюється updated_at (5.8953ms)
+  ✔ PATCH чужого відгуку → 403, адміністратором → 200 (7.639ms)
+  ✔ DELETE чужого → 403, автором → 204, потім 404 (10.768ms)
+✔ Відгуки: повний цикл CRUD (366.2073ms)
+▶ Жанри
+  ✔ GET /api/genres → 200 з кількістю фільмів (3.0305ms)
+  ✔ створення (201), дублікат (409), видалення порожнього жанру (204) (12.0932ms)
+  ✔ видалення жанру, до якого прив'язані фільми → 409 (ON DELETE RESTRICT) (3.8059ms)
+  ✔ slug з великими літерами → 400 (3.2711ms)
+✔ Жанри (22.6305ms)
+▶ Статистика та стан сервера
+  ✔ GET /api/health → 200 { status: ok } (3.6639ms)
+  ✔ GET /api/stats → 200, лічильники — числа (2.7488ms)
+✔ Статистика та стан сервера (6.6636ms)
+▶ signToken()
+  ✔ створює JWT з id і роллю користувача, підписаний секретом (6.1949ms)
+✔ signToken() (7.5774ms)
+▶ requireAuth()
+  ✔ з дійсним токеном пропускає далі й додає req.user (1.2692ms)
+  ✔ без заголовка Authorization → 401 (0.2183ms)
+  ✔ токен, підписаний іншим секретом (підробка) → 401 (0.6828ms)
+  ✔ прострочений токен → 401 (1.1492ms)
+  ✔ токен користувача, якого вже немає в базі → 401 (1.1105ms)
+✔ requireAuth() (5.0171ms)
+▶ requireAdmin()
+  ✔ адміністратора пропускає (0.9617ms)
+  ✔ звичайного користувача → 403 (0.5627ms)
+  ✔ роль береться з бази, а не з токена: підмінена роль у токені не допомагає (0.5425ms)
+✔ requireAdmin() (2.5875ms)
+▶ Зберігання паролів (bcrypt)
+  ✔ у базі зберігається bcrypt-хеш, а не пароль (160.1338ms)
+  ✔ однаковий пароль дає різні хеші (сіль) (3.1083ms)
+✔ Зберігання паролів (bcrypt) (163.4575ms)
+▶ errorHandler()
+  ✔ HttpError → його статус, повідомлення та details (2.0267ms)
+  ✔ HttpError без details → у відповіді немає поля details (0.3879ms)
+  ✔ некоректний JSON у тілі запиту → 400 (0.3753ms)
+  ✔ порушення обмеження SQLite (UNIQUE) → 409 (0.3223ms)
+  ✔ непередбачена помилка → 500 без подробиць для клієнта (0.9291ms)
+✔ errorHandler() (7.137ms)
+▶ notFound()
+  ✔ невідомий маршрут API → 404 з методом і адресою (0.238ms)
+✔ notFound() (0.4202ms)
+▶ validate(): коректні дані
+  ✔ повертає очищені дані й обрізає пробіли в рядках (2.4649ms)
+  ✔ перетворює ціле число, передане рядком, на число (0.4775ms)
+  ✔ приймає межові значення (рік 1888 і тривалість 1000) (0.2526ms)
+  ✔ явно передане порожнє необов'язкове поле стає null (0.2654ms)
+✔ validate(): коректні дані (5.2671ms)
+▶ validate(): некоректні дані
+  ✔ відсутні обов'язкові поля → 400 з повідомленням для кожного поля (0.7301ms)
+  ✔ рядок із самих пробілів вважається порожнім (0.241ms)
+  ✔ значення за межами діапазону → 400 (рік 1887 і 1500) (0.331ms)
+  ✔ неправильний тип: дробове число та текст замість числа (0.2894ms)
+  ✔ рядок довший за maxLength → 400 (0.2583ms)
+  ✔ посилання не http(s) → 400 (0.3077ms)
+  ✔ тіло не є об'єктом (масив, null) → 400 (0.2933ms)
+✔ validate(): некоректні дані (3.1356ms)
+▶ validate(): часткове оновлення (PATCH)
+  ✔ перевіряє лише передані поля (0.4419ms)
+  ✔ порожнє тіло → 400 «Не передано жодного поля» (0.8026ms)
+  ✔ обов'язкове поле не можна очистити (0.2569ms)
+✔ validate(): часткове оновлення (PATCH) (2.7326ms)
+▶ parseId()
+  ✔ приймає додатне ціле число з рядка (0.3247ms)
+  ✔ відхиляє «0» → 400 (0.1563ms)
+  ✔ відхиляє «-1» → 400 (0.088ms)
+  ✔ відхиляє «abc» → 400 (0.0943ms)
+  ✔ відхиляє «1.5» → 400 (0.0761ms)
+  ✔ відхиляє «» → 400 (0.0751ms)
+✔ parseId() (1.0548ms)
+ℹ tests 81
+ℹ suites 21
+ℹ pass 79
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1367.307
+
+✖ failing tests:
+
+test at test\api\auth.api.test.js:57:3
+✖ 400: пароль довший за 72 байти (bcrypt обрізав би його) (84.0485ms)
+  Error: expected 400 "Bad Request", got 201 "Created"
+      at TestContext.<anonymous> (C:\Users\igore\Desktop\лр1\cinemix\cinemix\test\api\auth.api.test.js:60:103)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ----
+      at Test._assertStatus (C:\Users\igore\Desktop\лр1\cinemix\cinemix\node_modules\supertest\lib\test.js:535:14)
+      at C:\Users\igore\Desktop\лр1\cinemix\cinemix\node_modules\supertest\lib\test.js:591:13
+      at Test._assertFunction (C:\Users\igore\Desktop\лр1\cinemix\cinemix\node_modules\supertest\lib\test.js:568:13)
+      at Test.assert (C:\Users\igore\Desktop\лр1\cinemix\cinemix\node_modules\supertest\lib\test.js:432:23)
+      at localAssert (C:\Users\igore\Desktop\лр1\cinemix\cinemix\node_modules\supertest\lib\test.js:382:38)
+      at Server.<anonymous> (C:\Users\igore\Desktop\лр1\cinemix\cinemix\node_modules\supertest\lib\test.js:126:7)
+      at Server.wrapper (node:events:639:12)
+      at Server.emit (node:events:514:28)
+      at emitCloseNT (node:net:2879:8)
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+
+test at test\api\movies.api.test.js:157:3
+✖ 413: занадто велике тіло запиту (понад 100 КБ), а не 500 (6.8102ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 413
+  
+      at TestContext.<anonymous> (C:\Users\igore\Desktop\лр1\cinemix\cinemix\test\api\movies.api.test.js:160:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 413,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
