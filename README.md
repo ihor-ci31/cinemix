@@ -158,6 +158,8 @@ npm run test:coverage # разом зі звітом про покриття к�
 | [docs/testing/bug-reports.md](docs/testing/bug-reports.md) | 4 баг-репорти (усі виправлені) |
 | [docs/testing/test-summary.md](docs/testing/test-summary.md) | підсумковий звіт про тестування |
 
+Дошка задач (картки дефектів BUG-001…004 і задачі ЛР3): [GitHub Projects — Cinemix](https://github.com/users/ihor-ci31/projects/2).
+
 ## Перевірка валідності
 - [W3C Validator HTML](https://validator.w3.org/)
 - [W3C CSS Validator](https://jigsaw.w3.org/css-validator/)
