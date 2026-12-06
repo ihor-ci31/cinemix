@@ -4,3 +4,9 @@ node_modules/
 *.db-journal
 *.db-wal
 *.db-shm
+
+# Локальні дані Postman
+postman/
+.postman/
+# Звіти тестів
+coverage/
